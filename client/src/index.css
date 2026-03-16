@@ -1,0 +1,28 @@
+:root {
+  --bg: #0d0d14;
+  --surface: #13131f;
+  --surface2: #1c1c2e;
+  --border: #2e2e45;
+  --accent: #7c6af7;
+  --accent2: #4ade80;
+  --text: #e8e8f0;
+  --muted: #666680;
+  --danger: #f87171;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+button { cursor: pointer; font-family: 'Outfit', sans-serif; }
+input, select { font-family: 'Outfit', sans-serif; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
