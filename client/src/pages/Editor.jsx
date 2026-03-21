@@ -46,7 +46,7 @@ export default function Editor() {
   const chatEndRef = useRef(null);
 
   useEffect(() => {
-    socketRef.current = io("http://localhost:5001");
+    socketRef.current = io("https://coderoom-backend-aumr.onrender.com");
     const socket = socketRef.current;
 
     socket.on("connect", () => {
