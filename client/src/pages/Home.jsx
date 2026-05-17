@@ -102,9 +102,7 @@ export default function Home() {
         </div>
       </div>
 
-      <p style={{ color: "var(--muted)", marginTop: "2rem", fontSize: "0.85rem" }}>
-        Share the Room ID with teammates to code together in real time ⚡
-      </p>
+
     </div>
   );
 }
