@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Plus, LogIn, Code2 } from "lucide-react";
+import { Plus, LogIn, Sun, Moon } from "lucide-react";
+import { useTheme } from "../ThemeContext";
 
 const inputStyle = {
   width: "100%", padding: "0.75rem 1rem",
-  background: "#1c1c2e", border: "1px solid #2e2e45",
-  borderRadius: "8px", color: "#e8e8f0", fontSize: "0.95rem",
+  background: "var(--surface2)", border: "1px solid var(--border)",
+  borderRadius: "8px", color: "var(--text)", fontSize: "0.95rem",
   outline: "none",
 };
 
@@ -17,6 +18,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const { theme, toggle } = useTheme();
 
   const saveUsername = (name) => sessionStorage.setItem("username", name);
 
@@ -44,14 +46,34 @@ export default function Home() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "2rem", background: "var(--bg)" }}>
+    <div style={{
+      minHeight: "100vh",
+      display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center",
+      padding: "2rem", position: "relative",
+      background: "linear-gradient(225deg, var(--tri1) 50%, var(--tri2) 50%)",
+    }}>
+
+      {/* Theme toggle */}
+      <button
+        onClick={toggle}
+        title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        style={{
+          position: "absolute", top: "1.25rem", right: "1.25rem",
+          background: "var(--toggle-bg)", border: "1px solid var(--border)",
+          borderRadius: "50%", width: "40px", height: "40px",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          color: "var(--toggle-icon)", cursor: "pointer",
+        }}
+      >
+        {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
+
       {/* Logo */}
       <div style={{ textAlign: "center", marginBottom: "3rem" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", marginBottom: "0.75rem" }}>
-          <div style={{ background: "linear-gradient(135deg, #7c6af7, #4ade80)", borderRadius: "12px", padding: "0.6rem", display: "flex" }}>
-            <Code2 size={28} color="#fff" />
-          </div>
-          <h1 style={{ fontSize: "2.5rem", fontWeight: 800, letterSpacing: "-1px" }}>
+          <img src="/logo.png" alt="CodeRoom logo" style={{ width: "48px", height: "48px", borderRadius: "12px" }} />
+          <h1 style={{ fontSize: "2.5rem", fontWeight: 700, letterSpacing: "-0.5px" }}>
             Code<span style={{ color: "var(--accent)" }}>Room</span>
           </h1>
         </div>
@@ -92,7 +114,7 @@ export default function Home() {
             <h3 style={{ fontWeight: 700, marginBottom: "0.75rem", fontSize: "0.95rem" }}>Join Room</h3>
             <input value={joinId} onChange={e => setJoinId(e.target.value)} placeholder="Enter Room ID" style={{ ...inputStyle, marginBottom: "0.75rem", fontSize: "0.85rem" }} />
             <button onClick={joinRoom} disabled={loading} style={{
-              width: "100%", padding: "0.65rem", background: "var(--accent2)", color: "#0d0d14",
+              width: "100%", padding: "0.65rem", background: "var(--accent2)", color: theme === "dark" ? "#0d0d14" : "#fff",
               border: "none", borderRadius: "8px", fontWeight: 700, fontSize: "0.9rem",
               display: "flex", alignItems: "center", justifyContent: "center", gap: "0.4rem",
             }}>
@@ -101,8 +123,8 @@ export default function Home() {
           </div>
         </div>
       </div>
-
-
     </div>
   );
 }
+
+

@@ -7,7 +7,8 @@ import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { Copy, LogOut, Users, MessageSquare, X, Send } from "lucide-react";
+import { Copy, LogOut, Users, MessageSquare, X, Send, Sun, Moon } from "lucide-react";
+import { useTheme } from "../ThemeContext";
 
 const LANGUAGES = ["javascript", "python", "cpp", "java"];
 
@@ -40,6 +41,7 @@ export default function Editor() {
   const [username] = useState(() => sessionStorage.getItem("username") || "Anonymous");
   const [connected, setConnected] = useState(false);
   const [unread, setUnread] = useState(0);
+  const { theme, toggle } = useTheme();
 
   const isRemoteUpdate = useRef(false);
   const saveTimer = useRef(null);
@@ -55,9 +57,18 @@ export default function Editor() {
     });
 
     socket.on("room-state", ({ code: c, language: l }) => {
-      isRemoteUpdate.current = true;
-      setCode(c || LANG_STARTERS[l] || "");
-      setLanguage(l || "javascript");
+      const lang = l || "javascript";
+      const initialCode = c || LANG_STARTERS[lang] || "";
+      // Don't flag as remote update — this is the initial load, not a peer edit.
+      // Setting isRemoteUpdate here caused CodeMirror's onChange to bail and
+      // the starter code never rendered on first entry.
+      setCode(initialCode);
+      setLanguage(lang);
+      // If the room is brand-new (no code yet), persist the starter to the server
+      // so late-joiners also see it immediately.
+      if (!c) {
+        socket.emit("code-change", { roomId, code: initialCode });
+      }
     });
 
     socket.on("code-update", (newCode) => {
@@ -155,6 +166,20 @@ export default function Editor() {
             {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
           </select>
 
+          {/* Theme toggle */}
+          <button
+            onClick={toggle}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            style={{
+              background: "var(--toggle-bg)", border: "1px solid var(--border)",
+              borderRadius: "6px", width: "32px", height: "32px",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              color: "var(--toggle-icon)",
+            }}
+          >
+            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
+
           {/* Users */}
           <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--muted)", fontSize: "0.85rem" }}>
             <Users size={15} />
@@ -200,7 +225,7 @@ export default function Editor() {
         <CodeMirror
           value={code}
           height="100%"
-          theme={oneDark}
+          theme={theme === "dark" ? oneDark : "light"}
           extensions={[LANG_EXT[language]]}
           onChange={handleCodeChange}
           style={{ height: "100%", fontSize: "14px" }}
